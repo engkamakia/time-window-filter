@@ -9,12 +9,12 @@ public class LogEntry {
     private String action;
 
     public LogEntry(int lineNumber,
-            String rawContent,
-            String timestamp,
-            String level,
-            String sourceIp,
-            String target,
-            String action) {
+                    String rawContent,
+                    String timestamp,
+                    String level,
+                    String sourceIp,
+                    String target,
+                    String action) {
 
         this.lineNumber = lineNumber;
         this.rawContent = rawContent;
