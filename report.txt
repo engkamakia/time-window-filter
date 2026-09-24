@@ -1,15 +1,13 @@
-TraceFinder Report
-==================
+=== Log Analysis Report ===
+Generated: 2026-09-24 22:34:28
 
-Activity Summary
-----------------
+--- Activity Summary ---
 INFO: 56
 WARN: 16
 ERROR: 6
 ALERT: 5
 
-Flagged Entries
-----------------
+--- Flagged Entries ---
 2024-03-15 02:16:02 | ALERT | 203.0.113.42 | /etc/passwd | read
 2024-03-15 02:18:20 | ALERT | 203.0.113.42 | /etc/shadow | read
 2024-03-15 02:21:40 | ALERT | 203.0.113.42 | /var/backups | downloaded
@@ -38,19 +36,17 @@ Flagged Entries
 2024-03-15 19:30:00 | WARN | 203.0.113.42 | /login | failed
 2024-03-15 21:00:00 | WARN | 45.33.32.19 | /api/upload | rejected
 
-Suspicious Activity by IP
--------------------------
-203.0.113.42: 15
-192.168.1.10: 12
-192.168.1.45: 12
-10.0.0.8: 9
-10.0.0.5: 9
-172.16.0.3: 8
-45.33.32.19: 7
-198.51.100.7: 7
+--- Suspicious Activity by IP ---
+203.0.113.42: 15 entries
+192.168.1.10: 12 entries
+192.168.1.45: 12 entries
+10.0.0.5: 9 entries
+10.0.0.8: 9 entries
+172.16.0.3: 8 entries
+198.51.100.7: 7 entries
+45.33.32.19: 7 entries
 
-Unknown Patterns
-----------------
+--- Unknown Patterns ---
 Line 16: 2024-03-15 03:42:11 | CRIT | 203.0.113.42 | /admin | escalated
 Line 17: 2024-03-15 03:55:30 | DEBUG | 192.168.1.20 | /health | ok
 Line 37: 2024-03-15 07:45:00 | TRACE | 10.0.0.5 | /debug | trace
@@ -60,8 +56,7 @@ Line 76: 2024-03-15 14:15:00 | DEBUG | 192.168.1.20 | /health | ok
 Line 95: 2024-03-15 22:00:00 | TRACE | 10.0.0.8 | /debug | trace
 Line 97: 2024-03-15 23:00:00 | warn | 198.51.100.7 | /login | failed
 
-Malformed Lines
----------------
+--- Malformed Lines ---
 Line 12: 
 Line 25: 2024-03-15 05:00:00 | WARN | 203.0.113.42 | /login
 Line 26: 2024-03-15 05:05:00 / INFO / 192.168.1.45 / /home / accessed

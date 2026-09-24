@@ -6,6 +6,9 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 public class ReportWriter {
 
     public void write(
@@ -25,11 +28,18 @@ public class ReportWriter {
             Rulebook rulebook,
             Writer writer) throws IOException {
 
-        writer.write("TraceFinder Report\n");
-        writer.write("==================\n\n");
+        writer.write("=== Log Analysis Report ===\n");
+        
+        LocalDateTime now = LocalDateTime.now();
 
-        writer.write("Activity Summary\n");
-        writer.write("----------------\n");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        writer.write(
+                "Generated: "
+                        + now.format(formatter)
+                        + "\n\n");
+
+        writer.write("--- Activity Summary ---\n");
 
         HashMap<String, Integer> activitySummary = result.getActivitySummary();
 
@@ -49,8 +59,7 @@ public class ReportWriter {
 
         writer.write("\n");
 
-        writer.write("Flagged Entries\n");
-        writer.write("----------------\n");
+        writer.write("--- Flagged Entries ---\n");
 
         ArrayList<LogEntry> flaggedEntries = result.getFlaggedEntries();
 
@@ -84,8 +93,7 @@ public class ReportWriter {
 
         writer.write("\n");
 
-        writer.write("Suspicious Activity by IP\n");
-        writer.write("-------------------------\n");
+        writer.write("--- Suspicious Activity by IP ---\n");
 
         HashMap<String, Integer> suspiciousIps = result.getSuspiciousIps();
 
@@ -100,9 +108,15 @@ public class ReportWriter {
                             String first,
                             String second) {
 
-                        return Integer.compare(
+                        int countComparison = Integer.compare(
                                 suspiciousIps.get(second),
                                 suspiciousIps.get(first));
+
+                        if (countComparison != 0) {
+                            return countComparison;
+                        }
+
+                        return first.compareTo(second);
                     }
                 });
 
@@ -117,14 +131,13 @@ public class ReportWriter {
                 writer.write(
                         ip + ": "
                                 + suspiciousIps.get(ip)
-                                + "\n");
+                                + " entries\n");
             }
         }
 
         writer.write("\n");
 
-        writer.write("Unknown Patterns\n");
-        writer.write("----------------\n");
+        writer.write("--- Unknown Patterns ---\n");
 
         ArrayList<LogEntry> unknownPatterns = result.getUnknownPatterns();
 
@@ -147,8 +160,7 @@ public class ReportWriter {
 
         writer.write("\n");
 
-        writer.write("Malformed Lines\n");
-        writer.write("---------------\n");
+        writer.write("--- Malformed Lines ---\n");
 
         ArrayList<MalformedLine> malformedLines = result.getMalformedLines();
 
