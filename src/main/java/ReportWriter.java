@@ -16,9 +16,18 @@ public class ReportWriter {
             Rulebook rulebook,
             String filePath) throws IOException {
 
+        write(result, rulebook, filePath, null);
+    }
+
+    public void write(
+            AnalysisResult result,
+            Rulebook rulebook,
+            String filePath,
+            TimeWindow timeWindow) throws IOException {
+
         FileWriter writer = new FileWriter(filePath);
 
-        writeReport(result, rulebook, writer);
+        writeReport(result, rulebook, writer, timeWindow);
 
         writer.close();
     }
@@ -28,8 +37,17 @@ public class ReportWriter {
             Rulebook rulebook,
             Writer writer) throws IOException {
 
+        writeReport(result, rulebook, writer, null);
+    }
+
+    public void writeReport(
+            AnalysisResult result,
+            Rulebook rulebook,
+            Writer writer,
+            TimeWindow timeWindow) throws IOException {
+
         writer.write("=== Log Analysis Report ===\n");
-        
+
         LocalDateTime now = LocalDateTime.now();
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -37,7 +55,23 @@ public class ReportWriter {
         writer.write(
                 "Generated: "
                         + now.format(formatter)
-                        + "\n\n");
+                        + "\n");
+
+        if (timeWindow == null) {
+
+            writer.write("Time Window: full file\n");
+
+        } else {
+
+            writer.write(
+                    "Time Window: "
+                            + timeWindow.getStart().format(formatter)
+                            + " to "
+                            + timeWindow.getEnd().format(formatter)
+                            + "\n");
+        }
+
+        writer.write("\n");
 
         writer.write("--- Activity Summary ---\n");
 

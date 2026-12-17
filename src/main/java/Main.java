@@ -52,11 +52,37 @@ public class Main {
 
                         LogReadResult logResult = logReader.read(logFile);
 
+                        // Prepare the log data for analysis
+                        LogReadResult analysisInput = logResult;
+
+                        if (timeWindow != null) {
+
+                                TimeWindowFilter timeWindowFilter = new TimeWindowFilter();
+
+                                LogReadResult filteredResult = new LogReadResult();
+
+                                // Filter valid entries
+                                for (LogEntry entry : timeWindowFilter.filter(
+                                                logResult.getEntries(),
+                                                timeWindow)) {
+
+                                        filteredResult.addEntry(entry);
+                                }
+
+                                // Preserve all malformed lines
+                                for (MalformedLine line : logResult.getMalformedLines()) {
+
+                                        filteredResult.addMalformedLine(line);
+                                }
+
+                                analysisInput = filteredResult;
+                        }
+
                         // Analyze the log
                         Analyzer analyzer = new Analyzer();
 
                         AnalysisResult analysisResult = analyzer.analyze(
-                                        logResult,
+                                        analysisInput,
                                         rulebook);
 
                         // Write the report
@@ -65,7 +91,8 @@ public class Main {
                         reportWriter.write(
                                         analysisResult,
                                         rulebook,
-                                        reportFile);
+                                        reportFile,
+                                        timeWindow);
 
                         System.out.println(
                                         "Report created successfully: "
