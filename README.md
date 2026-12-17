@@ -1,69 +1,157 @@
+
+
 # TraceFinder
 
-A command-line tool that analyses access logs against a rulebook and produces a report flagging suspicious activity.
+TraceFinder is a Java command-line application that analyses log files using configurable rules. It identifies suspicious activity, categorises log entries, tracks suspicious IP addresses, and generates a report.
+
+The application also supports filtering log entries within a specified time window.
 
 ## Requirements
 
-- Java 17+
-- Maven 3.8+
+- Java 21 or later
+- Maven 3.8 or later
 
-## Build
+## Build the Project
 
-    mvn clean package
+Clone the repository and navigate to the project directory.
 
-Produces `target/tracefinder.jar`.
+Build the application:
 
-## Run
+```bash
+mvn clean package
+```
 
-    java -jar target/tracefinder.jar <log-file> <rules-file> <report-file>
+The executable JAR will be generated at:
 
-Example:
+```text
+target/tracefinder.jar
+```
 
-    java -jar target/tracefinder.jar logs.txt rules.csv report.txt
+## Running the Application
 
-### Arguments (order matters)
+### Full-file analysis
 
-1. `log-file` — the access log to analyse
-2. `rules-file` — CSV rulebook with header `level,severity_score`
-3. `report-file` — path where the report is written
+To analyse the entire log file:
 
-## Run Tests
+```bash
+java -jar target/tracefinder.jar test-data/logs.txt test-data/rules.csv report.txt
+```
 
-    mvn test
+### Time-window analysis
 
-## Architecture
+To analyse logs within a specific time window:
 
-Reading (`io`), processing (`logic`), and writing (`io`) are kept separate. `Main` orchestrates: it reads the rulebook, reads the log, parses and analyses, formats the report, then writes it.
+```bash
+java -jar target/tracefinder.jar test-data/logs.txt test-data/rules.csv report.txt "2024-03-15 02:00:00" "2024-03-15 03:30:00"
+```
 
-- `io.LogReader` / `io.RulebookReader` / `io.ReportWriter` — file I/O
-- `logic.LogParser` — parses each log line
-- `logic.Rulebook` — holds level → severity mappings
-- `logic.Analyzer` — groups, counts, flags
-- `logic.ReportFormatter` — builds the report string
+### Command-line arguments
+
+| Argument | Description |
+|---|---|
+| `logs.txt` | Path to the input log file. |
+| `rules.csv` | Path to the rules configuration file. |
+| `report.txt` | Path where the generated report will be saved. |
+| `start-time` | Optional start of the time window. |
+| `end-time` | Optional end of the time window. |
+
+The application accepts either three arguments (full-file analysis) or five arguments (time-window analysis).
+
+## Time-Window Filtering
+
+Time-window filtering allows users to analyse only log entries within a specified period.
+
+The timestamp format is:
+
+```text
+yyyy-MM-dd HH:mm:ss
+```
+
+The filtering behaviour follows these rules:
+
+- The start time is inclusive.
+- The end time is exclusive.
+- Only valid log entries within the selected window are analysed.
+- Malformed lines are preserved in the report regardless of the selected time window.
+- Original line numbers are maintained.
+- Unknown patterns outside the selected window are excluded from the analysis.
+- If the start and end times are equal, the selected window contains no valid log entries.
+- A start time later than the end time is rejected.
+
+## Running Tests
+
+Run the complete test suite using Maven:
+
+```bash
+mvn clean test
+```
+
+The tests cover parsing, log analysis, time-window filtering, report generation, and command-line argument validation.
+
+## Test Coverage
+
+Generate the JaCoCo test coverage report:
+
+```bash
+mvn clean test
+```
+
+Open the generated report at:
+
+```text
+target/site/jacoco/index.html
+```
+
+The report provides information about instruction, branch, line, method, and class coverage.
+
+## Project Architecture
+
+The application is organised into classes responsible for specific tasks:
+
+| Class | Responsibility |
+|---|---|
+| `Main` | Handles command-line arguments and coordinates execution. |
+| `LogReader` | Reads the input log file. |
+| `Parser` | Parses and validates individual log entries. |
+| `RulebookReader` | Reads the rules configuration file. |
+| `Rulebook` | Stores the configured analysis rules. |
+| `TimeWindow` | Represents the selected start and end times. |
+| `TimeWindowFilter` | Filters valid log entries using the specified time window. |
+| `Analyzer` | Analyses log entries and identifies suspicious activity. |
+| `ReportWriter` | Generates the final analysis report. |
 
 ## Failure Handling
 
-Stops with a readable message and non-zero exit code on:
-- Wrong number of arguments
-- Missing/unreadable rulebook or log
-- Invalid rulebook CSV
-- Unwritable report path
+The application handles common errors, including:
 
-Malformed log lines and unknown levels are recorded and the run continues.
+- Incorrect numbers of command-line arguments.
+- Invalid timestamp formats.
+- Invalid time windows where the start time is later than the end time.
+- Missing or inaccessible input files.
+- File reading and report writing errors.
 
-## Rulebook format
+Errors are displayed in the terminal, and the application exits with a non-zero status when execution cannot continue.
 
-    level,severity_score
-    INFO,1
-    WARN,3
-    ERROR,5
-    ALERT,9
+## Rules Configuration
 
-## Report format
+The rules configuration file is provided in CSV format.
 
-Five sections in order:
-1. Activity Summary
-2. Flagged Entries
-3. Suspicious Activity by IP
-4. Unknown Patterns
-5. Malformed Lines
+Each rule defines a pattern and its associated severity level. The application uses these rules to identify and categorise matching log entries.
+
+## Generated Report
+
+The generated report contains:
+
+- Time window information.
+- Activity summary.
+- Flagged log entries.
+- Suspicious IP addresses.
+- Unknown patterns.
+- Malformed log lines.
+
+When time-window filtering is enabled, the analysis results reflect only valid entries within the selected period, while malformed lines remain preserved.
+
+## Author
+
+**George Macharia**
+
