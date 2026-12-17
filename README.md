@@ -67,16 +67,28 @@ The timestamp format is:
 yyyy-MM-dd HH:mm:ss
 ```
 
-The filtering behaviour follows these rules:
+The filtering rule is:
 
-- The start time is inclusive.
-- The end time is exclusive.
-- Only valid log entries within the selected window are analysed.
-- Malformed lines are preserved in the report regardless of the selected time window.
-- Original line numbers are maintained.
-- Unknown patterns outside the selected window are excluded from the analysis.
-- If the start and end times are equal, the selected window contains no valid log entries.
-- A start time later than the end time is rejected.
+```text
+start-time <= log-entry timestamp < end-time
+```
+
+### Boundary Cases and Their Purpose
+
+| Case | Expected behaviour | Why it matters |
+|---|---|---|
+| Entry exactly at the start time | Included | Ensures the beginning of the requested period is not missed. |
+| Entry exactly at the end time | Excluded | Prevents the same entry from being counted in two consecutive reporting periods. |
+| Entry inside the window | Included | Confirms that entries within the requested period are analysed. |
+| Entry outside the window | Excluded | Prevents unrelated activity from affecting findings and totals. |
+| Equal start and end times | Produces an empty analysis window | Ensures a zero-length period does not accidentally include entries. |
+| Start time later than end time | Rejected with an error | Prevents an invalid time range from producing misleading results. |
+| Invalid timestamp format | Rejected with an error | Prevents analysis using an incorrectly specified time range. |
+| Malformed log lines | Preserved in the report | Prevents filtering from discarding information that could not be parsed. |
+| Unknown patterns | Only reported when inside the window | Keeps findings relevant to the selected period. |
+| Original line numbers | Retained after filtering | Allows findings to be traced back to their positions in the original log file. |
+
+Filtering is performed on already parsed log entries. It does not modify the original log file or remove malformed lines.
 
 ## Running Tests
 
