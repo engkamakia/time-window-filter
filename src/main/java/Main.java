@@ -9,40 +9,49 @@ public class Main {
     private static final DateTimeFormatter FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    // Validate arguments and parse the optional time window
+    static TimeWindow parseTimeWindow(String[] args) {
+
+        if (args.length != 3 && args.length != 5) {
+            throw new IllegalArgumentException(
+                    "Usage: java -jar tracefinder.jar logs.txt rules.csv report.txt [start-time end-time]");
+        }
+
+        if (args.length == 3) {
+            return null;
+        }
+
+        try {
+            LocalDateTime startTime =
+                    LocalDateTime.parse(args[3], FORMATTER);
+
+            LocalDateTime endTime =
+                    LocalDateTime.parse(args[4], FORMATTER);
+
+            return new TimeWindow(startTime, endTime);
+
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(
+                    "Invalid time window. Use yyyy-MM-dd HH:mm:ss.");
+        }
+    }
+
     public static void main(String[] args) {
 
-        // Check number of arguments
-        if (args.length != 3 && args.length != 5) {
+        TimeWindow timeWindow;
 
-            System.err.println(
-                    "Usage: java -jar tracefinder.jar logs.txt rules.csv report.txt [start-time end-time]");
+        try {
+            timeWindow = parseTimeWindow(args);
 
+        } catch (IllegalArgumentException e) {
+            System.err.println(e.getMessage());
             System.exit(1);
+            return;
         }
 
         String logFile = args[0];
         String rulebookFile = args[1];
         String reportFile = args[2];
-
-        TimeWindow timeWindow = null;
-
-        if (args.length == 5) {
-            try {
-                LocalDateTime startTime =
-                        LocalDateTime.parse(args[3], FORMATTER);
-
-                LocalDateTime endTime =
-                        LocalDateTime.parse(args[4], FORMATTER);
-
-                timeWindow = new TimeWindow(startTime, endTime);
-
-            } catch (DateTimeParseException | IllegalArgumentException e) {
-                System.err.println(
-                        "Error: Invalid time window. Use yyyy-MM-dd HH:mm:ss.");
-                System.exit(1);
-                return;
-            }
-        }
 
         try {
 
