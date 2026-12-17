@@ -28,4 +28,23 @@ public class TimeWindowFilter {
         return filteredEntries;
     }
 
+    public LogReadResult filter(
+            LogReadResult logResult,
+            TimeWindow timeWindow) {
+
+        LogReadResult filteredResult = new LogReadResult();
+
+        // Filter valid entries
+        for (LogEntry entry : filter(logResult.getEntries(), timeWindow)) {
+            filteredResult.addEntry(entry);
+        }
+
+        // Preserve all malformed lines
+        for (MalformedLine line : logResult.getMalformedLines()) {
+            filteredResult.addMalformedLine(line);
+        }
+
+        return filteredResult;
+    }
+
 }
