@@ -89,4 +89,55 @@ public class ReportWriterTest {
                 assertTrue(
                                 report.contains("--- Malformed Lines ---"));
         }
+
+        @Test
+        void reportShouldShowFullFileWhenNoTimeWindowIsProvided() throws Exception {
+
+                Rulebook rulebook = new Rulebook();
+
+                AnalysisResult result = new AnalysisResult();
+
+                ReportWriter reportWriter = new ReportWriter();
+
+                StringWriter output = new StringWriter();
+
+                reportWriter.writeReport(
+                                result,
+                                rulebook,
+                                output,
+                                null);
+
+                String report = output.toString();
+
+                assertTrue(
+                                report.contains("Time Window: full file"));
+        }
+
+        @Test
+void reportShouldShowSelectedTimeWindow() throws Exception {
+
+        Rulebook rulebook = new Rulebook();
+
+        AnalysisResult result = new AnalysisResult();
+
+        TimeWindow timeWindow = new TimeWindow(
+                        java.time.LocalDateTime.parse("2024-03-15T02:00:00"),
+                        java.time.LocalDateTime.parse("2024-03-15T03:30:00"));
+
+        ReportWriter reportWriter = new ReportWriter();
+
+        StringWriter output = new StringWriter();
+
+        reportWriter.writeReport(
+                        result,
+                        rulebook,
+                        output,
+                        timeWindow);
+
+        String report = output.toString();
+
+        assertTrue(
+                        report.contains(
+                                        "Time Window: 2024-03-15 02:00:00 to 2024-03-15 03:30:00"));
+}
 }
