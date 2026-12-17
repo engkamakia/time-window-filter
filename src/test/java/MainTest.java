@@ -41,13 +41,11 @@ public class MainTest {
 
         assertEquals(
                 LocalDateTime.parse("2024-03-15T02:00:00"),
-                result.getStart()
-        );
+                result.getStart());
 
         assertEquals(
                 LocalDateTime.parse("2024-03-15T03:30:00"),
-                result.getEnd()
-        );
+                result.getEnd());
     }
 
     @Test
@@ -63,8 +61,23 @@ public class MainTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> Main.parseTimeWindow(args)
-        );
+                () -> Main.parseTimeWindow(args));
+    }
+
+    @Test
+    void shouldRejectInvalidEndTimestampFormat() {
+
+        String[] args = {
+                "logs.txt",
+                "rules.csv",
+                "report.txt",
+                "2024-03-15 02:00:00",
+                "15-03-2024 03:30:00"
+        };
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Main.parseTimeWindow(args));
     }
 
     @Test
@@ -80,8 +93,7 @@ public class MainTest {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> Main.parseTimeWindow(args)
-        );
+                () -> Main.parseTimeWindow(args));
     }
 
     @Test
@@ -103,16 +115,42 @@ public class MainTest {
     }
 
     @Test
-    void shouldRejectIncorrectNumberOfArguments() {
-
-        String[] args = {
-                "logs.txt",
-                "rules.csv"
-        };
-
+    void shouldRejectZeroArguments() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> Main.parseTimeWindow(args)
-        );
+                () -> Main.parseTimeWindow(new String[] {}));
+    }
+
+    @Test
+    void shouldRejectOneArgument() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Main.parseTimeWindow(new String[] { "logs.txt" }));
+    }
+
+    @Test
+    void shouldRejectTwoArguments() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Main.parseTimeWindow(new String[] { "logs.txt", "rules.csv" }));
+    }
+
+    @Test
+    void shouldRejectFourArguments() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Main.parseTimeWindow(new String[] {
+                        "logs.txt", "rules.csv", "report.txt", "2024-03-15 02:00:00"
+                }));
+    }
+
+    @Test
+    void shouldRejectMoreThanFiveArguments() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Main.parseTimeWindow(new String[] {
+                        "logs.txt", "rules.csv", "report.txt",
+                        "2024-03-15 02:00:00", "2024-03-15 03:30:00", "extra"
+                }));
     }
 }
